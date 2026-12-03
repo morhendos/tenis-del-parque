@@ -23,14 +23,8 @@ export default function PlayerMatches() {
     ? matches.filter(m => m.league?._id?.toString() === selectedLeagueId?.toString())
     : matches
   
-  // A match is "overdue" if scheduled but deadline has passed
-  const isOverdue = (m) => {
-    if (m.status !== 'scheduled' || !m.schedule?.deadline) return false
-    return new Date(m.schedule.deadline) < new Date()
-  }
-  
-  const upcomingMatches = filteredMatches.filter(m => m.status === 'scheduled' && !m.result?.winner && !isOverdue(m))
-  const completedMatches = filteredMatches.filter(m => m.status === 'completed' || m.status === 'cancelled' || m.result?.winner || isOverdue(m))
+  const upcomingMatches = filteredMatches.filter(m => m.status === 'scheduled' && !m.result?.winner)
+  const completedMatches = filteredMatches.filter(m => m.status === 'completed' || m.status === 'cancelled' || m.result?.winner)
 
   const tabs = [
     { id: 'upcoming', label: locale === 'es' ? 'Próximos' : 'Upcoming', count: upcomingMatches.length },

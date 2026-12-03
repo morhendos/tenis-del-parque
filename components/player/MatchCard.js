@@ -134,7 +134,7 @@ export default function MatchCard({
   const result = getMatchResult()
   const isWinner = result === 'won'
   const isDraw = result === 'draw'
-  const isCancelled = match.status === 'cancelled' || (!match.result?.winner && !isDraw && match.schedule?.deadline && new Date(match.schedule.deadline) < new Date())
+  const isCancelled = match.status === 'cancelled' || (!isUpcoming && !match.result?.winner && !isDraw && match.schedule?.deadline && new Date(match.schedule.deadline) < new Date())
   const isScheduled = !!(match.schedule?.confirmedDate || match.schedule?.venue || match.scheduledDate)
   const deadlineStatus = getDeadlineStatus()
 
