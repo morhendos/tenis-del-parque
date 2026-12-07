@@ -190,8 +190,6 @@ export default function MatchCardUnified({
         isFirst ? 'border-b border-gray-100' : ''
       } ${
         isByeMatch && isFirst ? 'bg-emerald-50' : (isCompleted && isWinner ? 'bg-purple-50' : 'bg-white')
-      } ${
-        isVirtuallyCancelled ? 'bg-gray-50' : ''
       }`}>
         {/* Winner indicator */}
         <div className="w-5 flex-shrink-0">
@@ -214,14 +212,11 @@ export default function MatchCardUnified({
             <PlayerAvatar name={playerData.name} avatar={playerData.avatar} country={playerData.country} size="xs" />
           )}
           {showProfiles && !isByeRow && playerData?._id ? (
-            <PlayerLink playerId={playerData._id} className={`font-semibold text-sm truncate block min-w-0 ${
-              isVirtuallyCancelled ? 'text-gray-400' : 'text-gray-800'
-            }`}>
+            <PlayerLink playerId={playerData._id} className="font-semibold text-sm truncate block min-w-0 text-gray-800">
               {displayName}
             </PlayerLink>
           ) : (
             <span className={`font-semibold text-sm truncate block ${
-              isVirtuallyCancelled ? 'text-gray-400' : 
               isByeRow ? 'text-gray-400 italic' : 'text-gray-800'
             }`}>
               {displayName}
@@ -289,19 +284,17 @@ export default function MatchCardUnified({
   return (
     <div 
       onClick={handleCardTap}
-      className={`rounded-xl overflow-hidden shadow-sm border transition-all ${
-        isVirtuallyCancelled ? 'border-gray-200 opacity-80' : 'border-gray-200'
+      className={`rounded-xl overflow-hidden shadow-sm border border-gray-200 transition-all ${
+        isVirtuallyCancelled ? 'opacity-60' : ''
       } ${
-        isPlayerMatch && !isPublic && !isVirtuallyCancelled ? 'ring-2 ring-yellow-400/60 ring-offset-1' : ''
+        isPlayerMatch && !isPublic ? 'ring-2 ring-yellow-400/60 ring-offset-1' : ''
       } ${
         isTappable ? 'cursor-pointer active:scale-[0.99]' : ''
       } ${className}`}
     >
       {/* Header */}
       <div className={`px-3 py-1.5 flex items-center justify-between ${
-        isVirtuallyCancelled 
-          ? 'bg-gray-400' 
-          : isByeMatch
+        isByeMatch
             ? 'bg-gradient-to-r from-emerald-500 to-emerald-600'
             : 'bg-gradient-to-r from-parque-purple to-purple-600'
       }`}>
