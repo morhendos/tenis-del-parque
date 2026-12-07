@@ -193,7 +193,7 @@ export default function MatchCardUnified({
       } ${
         isVirtuallyCancelled ? 'bg-gray-50' : ''
       }`}>
-        {/* Winner indicator or cancelled X */}
+        {/* Winner indicator */}
         <div className="w-5 flex-shrink-0">
           {isByeMatch && isFirst && (
             <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -206,11 +206,6 @@ export default function MatchCardUnified({
           {!isByeMatch && isCompleted && isDraw && (
             <div className="w-2 h-2 rounded-full bg-orange-400" />
           )}
-          {isVirtuallyCancelled && isFirst && (
-            <svg className="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          )}
         </div>
         
         {/* Player name */}
@@ -220,13 +215,13 @@ export default function MatchCardUnified({
           )}
           {showProfiles && !isByeRow && playerData?._id ? (
             <PlayerLink playerId={playerData._id} className={`font-semibold text-sm truncate block min-w-0 ${
-              isVirtuallyCancelled ? 'text-gray-400 line-through' : 'text-gray-800'
+              isVirtuallyCancelled ? 'text-gray-400' : 'text-gray-800'
             }`}>
               {displayName}
             </PlayerLink>
           ) : (
             <span className={`font-semibold text-sm truncate block ${
-              isVirtuallyCancelled ? 'text-gray-400 line-through' : 
+              isVirtuallyCancelled ? 'text-gray-400' : 
               isByeRow ? 'text-gray-400 italic' : 'text-gray-800'
             }`}>
               {displayName}
@@ -295,7 +290,7 @@ export default function MatchCardUnified({
     <div 
       onClick={handleCardTap}
       className={`rounded-xl overflow-hidden shadow-sm border transition-all ${
-        isVirtuallyCancelled ? 'border-red-200 opacity-75' : 'border-gray-200'
+        isVirtuallyCancelled ? 'border-gray-200 opacity-80' : 'border-gray-200'
       } ${
         isPlayerMatch && !isPublic && !isVirtuallyCancelled ? 'ring-2 ring-yellow-400/60 ring-offset-1' : ''
       } ${
@@ -305,7 +300,7 @@ export default function MatchCardUnified({
       {/* Header */}
       <div className={`px-3 py-1.5 flex items-center justify-between ${
         isVirtuallyCancelled 
-          ? 'bg-gradient-to-r from-red-500 to-red-600' 
+          ? 'bg-gray-400' 
           : isByeMatch
             ? 'bg-gradient-to-r from-emerald-500 to-emerald-600'
             : 'bg-gradient-to-r from-parque-purple to-purple-600'
@@ -356,9 +351,6 @@ export default function MatchCardUnified({
           {/* Virtually cancelled - show cancelled status */}
           {!isByeMatch && isVirtuallyCancelled && (
             <>
-              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
               <span className="text-xs font-medium text-white">
                 {isStatusCancelled
                   ? (language === 'es' ? 'Cancelado' : 'Cancelled')
