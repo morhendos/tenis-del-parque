@@ -168,7 +168,8 @@ export default function MatchCardUnified({
   const deadlineStatus = getDeadlineStatus()
   
   // Check if match is "virtually cancelled" (deadline passed + not scheduled + not completed)
-  const isVirtuallyCancelled = !isCompleted && !isScheduled && deadlineStatus?.status === 'overdue'
+  const isStatusCancelled = match.status === 'cancelled'
+  const isVirtuallyCancelled = !isCompleted && (isStatusCancelled || (!isScheduled && deadlineStatus?.status === 'overdue'))
   
   // Don't show actions for completed, virtually cancelled, or BYE matches
   const showActions = isPlayerMatch && !isPublic && !isCompleted && !isVirtuallyCancelled && !isByeMatch
@@ -339,7 +340,7 @@ export default function MatchCardUnified({
             </span>
           )}
           
-          {!isByeMatch && !isCompleted && isScheduled && (
+          {!isByeMatch && !isCompleted && isScheduled && !isVirtuallyCancelled && (
             <>
               <svg className="w-3.5 h-3.5 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
@@ -359,7 +360,9 @@ export default function MatchCardUnified({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
               <span className="text-xs font-medium text-white">
-                {language === 'es' ? 'Cancelado - Plazo para programar vencido' : 'Cancelled - Deadline to schedule passed'}
+                {isStatusCancelled
+                  ? (language === 'es' ? 'Cancelado' : 'Cancelled')
+                  : (language === 'es' ? 'Cancelado - Plazo para programar vencido' : 'Cancelled - Deadline to schedule passed')}
               </span>
             </>
           )}
