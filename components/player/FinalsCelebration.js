@@ -8,7 +8,7 @@ import { createPortal } from 'react-dom'
 import useSWR from 'swr'
 import confetti from 'canvas-confetti'
 
-const LIVE = false
+const LIVE = true
 const TEST_EMAILS = ['tomasz@skilling.com']
 const SHOW_MS = 4200
 const FADE_MS = 600
