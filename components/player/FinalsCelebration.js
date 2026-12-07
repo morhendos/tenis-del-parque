@@ -17,13 +17,13 @@ const GOLD = '#FBBF24'
 const text = {
   es: {
     top: 'Fase regular completada',
-    title: '¡Estás en las TDP Finals!',
+    titleLead: '¡Estás en las',
     rival: name => `Cuartos de final vs ${name}`,
     fallback: '¡A por todas!'
   },
   en: {
     top: 'Regular season complete',
-    title: "You're in the TDP Finals!",
+    titleLead: "You're in the",
     rival: name => `Quarterfinal vs ${name}`,
     fallback: "Let's go!"
   }
@@ -156,7 +156,7 @@ export default function FinalsCelebration({ player, language = 'es' }) {
           className="mt-3 text-4xl sm:text-6xl font-extrabold text-white leading-tight"
           style={{ animation: 'tdpFinalsPop 700ms cubic-bezier(0.2, 0.9, 0.3, 1.2) 600ms both', textShadow: '0 4px 24px rgba(0,0,0,0.35)' }}
         >
-          {t.title}
+          {t.titleLead} <span className="whitespace-nowrap">TDP Finals!</span>
         </div>
         <div
           className="mt-4 text-xl sm:text-2xl font-bold"
