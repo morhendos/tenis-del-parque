@@ -59,7 +59,8 @@ export default function NextMatchCard({ matches = [], language, leagueInfo, play
   const ids = new Set(matches.map(m => String(m._id)).filter(Boolean))
   const upcoming = fullMatches.filter(isUpcomingMatch)
   const shownMatches = ids.size ? upcoming.filter(m => ids.has(String(m._id))) : upcoming
-  const title = matches.length === 1 ? t.titleSingle : t.title
+  const count = shownMatches.length || matches.length
+  const title = count === 1 ? t.titleSingle : t.title
 
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm h-full">
@@ -71,9 +72,9 @@ export default function NextMatchCard({ matches = [], language, leagueInfo, play
           </svg>
         </div>
         <span className="text-lg font-semibold text-gray-900">{title}</span>
-        {matches.length > 1 && (
+        {count > 1 && (
           <span className="ml-auto bg-purple-100 text-purple-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-            {matches.length}
+            {count}
           </span>
         )}
       </div>

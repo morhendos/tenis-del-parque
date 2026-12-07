@@ -61,7 +61,6 @@ export default function PlayoffStatusCard({ matches, player, leagueInfo, languag
 
   const t = language === 'es' ? {
     title: 'Playoffs',
-    yourMatch: 'Tu partido',
     vs: 'vs',
     viewBracket: 'Ver cuadro',
     youWon: 'Ganaste',
@@ -70,7 +69,6 @@ export default function PlayoffStatusCard({ matches, player, leagueInfo, languag
     goodSeason: 'Gran temporada'
   } : {
     title: 'Playoffs',
-    yourMatch: 'Your match',
     vs: 'vs',
     viewBracket: 'View bracket',
     youWon: 'You won',
@@ -101,21 +99,11 @@ export default function PlayoffStatusCard({ matches, player, leagueInfo, languag
         </div>
 
         {scheduledMatch ? (
-          <>
-            <div className="mb-3">
-              <span className="text-[11px] uppercase tracking-widest text-amber-400/70 font-semibold">
-                {stageNames[currentStage]?.[language] || 'Playoffs'}
-              </span>
-            </div>
-            <div className="rounded-lg p-3 mb-4" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(168,85,247,0.2)' }}>
-              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-2">{t.yourMatch}</p>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white truncate flex-1">{firstName}</span>
-                <span className="text-xs text-white/40 mx-2">{t.vs}</span>
-                <span className="text-sm font-semibold text-white truncate flex-1 text-right">{getOpponentName(scheduledMatch)}</span>
-              </div>
-            </div>
-          </>
+          <div className="mb-4">
+            <span className="text-[11px] uppercase tracking-widest text-amber-400/70 font-semibold">
+              {stageNames[currentStage]?.[language] || 'Playoffs'}
+            </span>
+          </div>
         ) : lastMatch ? (
           <>
             <div className="rounded-lg p-3 mb-3" style={{ background: wonLast ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)', border: `1px solid ${wonLast ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)'}` }}>
