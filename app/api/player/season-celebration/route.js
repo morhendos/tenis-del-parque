@@ -15,7 +15,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
     }
 
-    const { leagueId } = await request.json()
+    const { leagueId, type } = await request.json()
     if (!leagueId || !mongoose.Types.ObjectId.isValid(leagueId)) {
       return NextResponse.json({ error: 'League ID is required' }, { status: 400 })
     }
@@ -29,7 +29,7 @@ export async function POST(request) {
 
     await Player.updateOne(
       { email: user.email, 'registrations.league': leagueId },
-      { $set: { 'registrations.$.seasonStartCelebratedAt': new Date() } }
+      { $set: { [type === 'finals' ? 'registrations.$.finalsCelebratedAt' : 'registrations.$.seasonStartCelebratedAt']: new Date() } }
     )
 
     return NextResponse.json({ success: true })

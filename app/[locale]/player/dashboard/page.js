@@ -21,6 +21,7 @@ import NewSeasonCard from '@/components/player/NewSeasonCard'
 import ProfilePromptCard from '@/components/player/ProfilePromptCard'
 import FinishRegistrationCard from '@/components/player/FinishRegistrationCard'
 import SeasonStartCelebration from '@/components/player/SeasonStartCelebration'
+import FinalsCelebration from '@/components/player/FinalsCelebration'
 import CourtTipCard from '@/components/player/CourtTipCard'
 import CommunityTeaser from '@/components/player/community/CommunityTeaser'
 import { dashboardStyles } from '@/styles/dashboard'
@@ -148,6 +149,7 @@ export default function PlayerDashboard() {
         <DashboardHeader player={player} language={language} leagueInfo={leagueInfo} standings={standings} upcomingMatches={upcomingMatches} recentMatches={recentMatches} />
         
         <SeasonStartCelebration player={player} language={language} />
+        <FinalsCelebration player={player} language={language} />
         <FinishRegistrationCard player={player} language={language} />
         <NewSeasonCard language={language} locale={locale} placement="top" />
 
