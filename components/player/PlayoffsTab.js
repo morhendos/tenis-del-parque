@@ -46,7 +46,7 @@ export default function PlayoffsTab({ playoffConfig, matches, language = 'es', p
 
   const groupATitle = playoffConfig.numberOfGroups === 2
     ? (language === 'es' ? 'Grupo A — Top 8' : 'Group A — Top 8')
-    : 'Top 8'
+    : 'TDP Finals'
 
   return (
     <div className="space-y-8">
