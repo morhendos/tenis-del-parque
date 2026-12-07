@@ -5,7 +5,8 @@ import Player from '../../../../../../../lib/models/Player'
 import User from '../../../../../../../lib/models/User'
 import Match from '../../../../../../../lib/models/Match'
 import { requireAdmin } from '../../../../../../../lib/auth/apiAuth'
-import { generatePlayoffEmail } from '../../../../../../../lib/email/templates/playoffEmail'
+import { generateTdpFinalsEmail, buildFinalsWhatsAppUrl, finalsPlayByLabel } from '../../../../../../../lib/email/templates/tdpFinalsEmail'
+import { formatPlayerNameForPublic } from '../../../../../../../lib/utils/playerNameUtils'
 import { Resend } from 'resend'
 import { normalizePhoneForWhatsApp, createWhatsAppLink } from '../../../../../../../lib/utils/phoneUtils'
 import { sendToPlayer } from '../../../../../../../lib/services/pushNotificationService'
@@ -16,6 +17,40 @@ const EMAIL_DELAY_MS = 600
 
 // Initialize Resend if API key is available
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null
+
+const SITE_URL = 'https://www.tenisdp.es'
+
+const STAGE_LABELS = {
+  quarterfinal: { es: 'Cuartos de final', en: 'Quarterfinal' },
+  semifinal: { es: 'Semifinal', en: 'Semifinal' },
+  final: { es: 'Final', en: 'Final' },
+  third_place: { es: 'Tercer puesto', en: 'Third place' }
+}
+
+const languageOf = (data) => (data.language === 'en' ? 'en' : 'es')
+const stageLabel = (data) => (STAGE_LABELS[data.stage] || STAGE_LABELS.quarterfinal)[languageOf(data)]
+const firstNameOf = (name) => (name || '').split(' ')[0]
+
+function buildFinalsEmail(data) {
+  const language = languageOf(data)
+  return generateTdpFinalsEmail({
+    playerName: data.playerName,
+    language,
+    qualified: true,
+    stage: data.stage,
+    seed: data.seed || null,
+    opponentName: formatPlayerNameForPublic(data.opponentName),
+    opponentSeed: data.opponentSeed || null,
+    whatsappUrl: buildFinalsWhatsAppUrl({
+      phone: data.opponentWhatsApp,
+      language,
+      stage: data.stage,
+      rivalFirstName: firstNameOf(data.opponentName),
+      playerFirstName: firstNameOf(data.playerName)
+    }),
+    bracketUrl: data.bracketUrl
+  })
+}
 
 export async function POST(request, { params }) {
   try {
@@ -110,7 +145,6 @@ export async function POST(request, { params }) {
           opponentMatches: seedMap.get(p2Id)?.qualificationStats?.matchesPlayed || 0,
           opponentPoints: seedMap.get(p2Id)?.qualificationStats?.totalPoints || 0,
           semifinalMatchup: '',
-          bracketUrl: `${process.env.NEXT_PUBLIC_URL || 'https://tenisdp.es'}/${league.slug}/playoffs`,
           dashboardUrl: `${process.env.NEXT_PUBLIC_URL || 'https://tenisdp.es'}/player/dashboard`,
           stage
         },
@@ -142,7 +176,6 @@ export async function POST(request, { params }) {
           opponentMatches: seed1?.qualificationStats?.matchesPlayed || 0,
           opponentPoints: seed1?.qualificationStats?.totalPoints || 0,
           semifinalMatchup: '',
-          bracketUrl: `${process.env.NEXT_PUBLIC_URL || 'https://tenisdp.es'}/${league.slug}/playoffs`,
           dashboardUrl: `${process.env.NEXT_PUBLIC_URL || 'https://tenisdp.es'}/player/dashboard`,
           stage
         },
@@ -152,6 +185,10 @@ export async function POST(request, { params }) {
       })
     }
     
+    notifications.forEach(n => {
+      n.data.bracketUrl = `${SITE_URL}/${languageOf(n.data)}/player/league?leagueId=${league._id}&tab=playoffs&utm_source=email&utm_medium=email&utm_campaign=tdp-finals`
+    })
+
     if (notifications.length === 0) {
       return NextResponse.json({
         success: false,
@@ -184,13 +221,14 @@ export async function POST(request, { params }) {
       }
       
       try {
-        const emailContent = generatePlayoffEmail(notification.data)
+        const emailContent = buildFinalsEmail(notification.data)
         
         const { data, error } = await resend.emails.send({
           from: 'Tenis del Parque <noreply@tenisdp.es>',
           to: notification.data.playerEmail,
           subject: emailContent.subject,
-          html: emailContent.html
+          html: emailContent.html,
+          text: emailContent.text
         })
         
         if (error) {
@@ -233,13 +271,14 @@ export async function POST(request, { params }) {
             await sleep(EMAIL_DELAY_MS)
           }
           try {
-            const emailContent = generatePlayoffEmail(notification.data)
+            const emailContent = buildFinalsEmail(notification.data)
             
             const { data, error } = await resend.emails.send({
               from: 'Tenis del Parque <noreply@tenisdp.es>',
               to: notification.data.playerEmail,
               subject: emailContent.subject,
-              html: emailContent.html
+              html: emailContent.html,
+              text: emailContent.text
             })
             
             if (error) {
@@ -261,19 +300,19 @@ export async function POST(request, { params }) {
         
         // Send push notification
         try {
-          const { language, playerName, seed, opponentName, opponentSeed, leagueName } = notification.data
-          const pushTitle = language === 'es'
-            ? `Playoffs ${leagueName}`
-            : `${leagueName} Playoffs`
+          const language = languageOf(notification.data)
+          const rival = formatPlayerNameForPublic(notification.data.opponentName)
+          const playBy = finalsPlayByLabel(language)
+          const pushTitle = '🏆 TDP Finals'
           const pushBody = language === 'es'
-            ? `Seed #${seed} \u2014 ${notification.data.stage === "semifinal" ? (language === "es" ? "Semifinal" : "Semifinal") : notification.data.stage === "final" ? "Final" : notification.data.stage === "third_place" ? (language === "es" ? "3er Puesto" : "3rd Place") : (language === "es" ? "Cuartos de Final" : "Quarterfinal")} vs ${opponentName} (Seed #${opponentSeed})`
-            : `Seed #${seed} \u2014 Quarterfinal vs ${opponentName} (Seed #${opponentSeed})`
+            ? `${stageLabel(notification.data)} vs ${rival}. Jugad antes del ${playBy}.`
+            : `${stageLabel(notification.data)} vs ${rival}. Play by ${playBy}.`
           
           const result = await sendToPlayer(notification.player._id, {
             title: pushTitle,
             body: pushBody,
             tag: 'playoff-pairing',
-            url: '/' + (language || 'es') + '/player/matches'
+            url: '/' + language + '/player/matches'
           })
           if (result.sent > 0) pushSent++
         } catch (err) {
@@ -299,11 +338,14 @@ export async function POST(request, { params }) {
           continue
         }
         
-        const { language, playerName, seed, opponentName, opponentSeed } = notification.data
-        
-        const message = language === 'es' 
-          ? `🏆 ¡Felicidades ${playerName}!\n\nHas clasificado para los PLAYOFFS como cabeza de serie #${seed} 🎾\n\nTu primer partido (cuartos de final):\n👤 Rival: ${opponentName} (Seed #${opponentSeed})\n\n📱 Ponte en contacto con tu rival para programar el partido.\n\n🔗 Ver cuadro completo: ${notification.data.bracketUrl}\n\n¡Mucha suerte! 💪`
-          : `🏆 Congratulations ${playerName}!\n\nYou've qualified for the PLAYOFFS as seed #${seed} 🎾\n\nYour first match (quarterfinals):\n👤 Opponent: ${opponentName} (Seed #${opponentSeed})\n\n📱 Contact your opponent to schedule the match.\n\n🔗 View full bracket: ${notification.data.bracketUrl}\n\nGood luck! 💪`
+        const language = languageOf(notification.data)
+        const rival = formatPlayerNameForPublic(notification.data.opponentName)
+        const playBy = finalsPlayByLabel(language)
+        const name = firstNameOf(notification.data.playerName)
+
+        const message = language === 'es'
+          ? `🏆 TDP Finals - ${stageLabel(notification.data)}\n\nHola ${name}, tu rival es ${rival}.\nJugad antes del ${playBy}.\n\n📱 Ponte en contacto con tu rival para acordar el partido.\n\n🔗 Ver el cuadro: ${notification.data.bracketUrl}\n\n¡Mucha suerte! 💪`
+          : `🏆 TDP Finals - ${stageLabel(notification.data)}\n\nHi ${name}, your opponent is ${rival}.\nPlay by ${playBy}.\n\n📱 Contact your opponent to arrange the match.\n\n🔗 See the bracket: ${notification.data.bracketUrl}\n\nGood luck! 💪`
         
         const normalizedPhone = normalizePhoneForWhatsApp(notification.player.whatsapp)
         const whatsappLink = createWhatsAppLink(normalizedPhone, message)
@@ -330,7 +372,7 @@ export async function POST(request, { params }) {
       const previews = []
       
       for (const notification of notifications) {
-        const emailContent = generatePlayoffEmail(notification.data)
+        const emailContent = buildFinalsEmail(notification.data)
         
         previews.push({
           player: notification.player.name,
