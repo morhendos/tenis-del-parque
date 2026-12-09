@@ -21,6 +21,7 @@ const SAMPLE_AS = arg('--as')
 const FORCE_LANG = arg('--lang')
 const SUBJECT_TAG = arg('--tag')
 const ONLY = arg('--only')
+const REPLACEMENT = args.includes('--replacement')
 const LEAGUE_SLUG = arg('--league') || 'sotogrande-silver-autumn-2026'
 
 const SENT_LOG = path.join(__dirname, `tdp-finals-sent-${LEAGUE_SLUG}.json`)
@@ -104,6 +105,7 @@ async function main() {
         seed: seedOf.get(id) || null,
         opponentName: rival ? shortName(rival.name) : null,
         opponentSeed: rival ? seedOf.get(String(rival._id)) || null : null,
+        replacement: REPLACEMENT && isQualified,
         whatsappUrl,
         quarterfinals,
         bracketUrl
